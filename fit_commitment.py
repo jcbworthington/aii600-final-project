@@ -1,9 +1,8 @@
-"""Day-ahead peak-hour commitment for PJM.
+"""Earlier peak-hour fit, and the constants the hourly notebook imports.
 
-The outcome is demand in the hour with the highest day-ahead forecast.
-The temperature input is a load-weighted average of GFS forecasts from
-24 hours earlier, for five zones. The commitment is a quantile of that
-demand. See steps.md for the rationale.
+The commitment in `analysis.ipynb` is the hourly weather line, not this
+peak-hour fit. Running this file writes `fig/layers_peak.png` and does
+not replace `fig/layers.png`.
 """
 
 from __future__ import annotations
@@ -233,13 +232,13 @@ def cushion_by_extremity(train, commitment, median):
 
 def save_layers():
     FIG.mkdir(exist_ok=True)
-    fig, ax = plt.subplots(figsize=(10, 2.2))
+    fig, ax = plt.subplots(figsize=(11, 2.4))
     ax.set_axis_off()
     boxes = [
-        (0.02, "EIA demand\nand day-ahead forecast"),
-        (0.27, "Five-zone\nGFS forecast, 24h earlier"),
-        (0.52, "Quantile regression\nat the cost quantile"),
-        (0.77, "Megawatts committed\nfor the peak hour"),
+        (0.02, "EIA hourly demand\nand day-ahead forecast"),
+        (0.27, "0.652 quantile of\nthe forecast miss"),
+        (0.52, "Forecast plus\n2,757 MW"),
+        (0.77, "Megawatts committed\nfor that hour"),
     ]
     for x, text in boxes:
         ax.add_patch(
@@ -249,7 +248,7 @@ def save_layers():
     for x in (0.22, 0.47, 0.72):
         ax.annotate("", xy=(x + 0.05, 0.50), xytext=(x, 0.50), arrowprops={"arrowstyle": "->"})
     fig.tight_layout()
-    fig.savefig(FIG / "layers.png", dpi=140)
+    fig.savefig(FIG / "layers_peak.png", dpi=140)
     plt.close(fig)
 
 

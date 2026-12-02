@@ -1,5 +1,6 @@
 ---
-title: "Project title"
+title: "How many megawatts to commit"
+author: "Jacob Worthington"
 format:
   revealjs:
     embed-resources: true
@@ -7,20 +8,69 @@ format:
     slide-number: true
     width: 1280
     height: 720
+    margin: 0.04
 ---
 
 ## Action
 
-What should be done. Replace this sentence.
+For each hour, commit the EIA day-ahead forecast plus a weather line. Being short costs 75 dollars per MW and leftover commitment costs 40, so $L(a,Q)=75(Q-a)_+ + 40(a-Q)_+$ is smallest at $\tau=0.652$.
+
+$$
+a = F + 3776 - 172\,\mathrm{CDD} - 45\,\mathrm{HDD} + 120\,\Delta\mathrm{CDD} + 25\,\Delta\mathrm{HDD}
+$$
+
+```{=html}
+<div id="live-controls">
+<style>
+.reveal .slides section p { margin: 0.12em 0; }
+.reveal h2 { margin: 0 0 0.12em; }
+#live-controls { margin-top: 0.05em; text-align: left; font-size: 20px; line-height: 1.15; color: #1c1915; }
+#live-controls p { margin: 0 0 0.1em; }
+#live-controls .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.02em 1.2em; }
+#live-controls label { display: block; font-size: 16px; }
+#live-controls input[type="range"] { width: 100%; height: 18px; accent-color: #1f4d3a; margin: 0; }
+#live-controls .formula { margin: 0.12em 0 0.05em; font-size: 20px; line-height: 1.2; }
+#live-controls .read { display: flex; flex-wrap: wrap; gap: 0.15em 1.2em; margin-top: 0; font-size: 24px; line-height: 1.15; }
+#live-controls button { font-size: 16px; margin: 0 0.4em 0.1em 0; padding: 0.1em 0.45em; }
+#live-controls .warn { color: #8a3b12; font-size: 16px; margin: 0.1em 0 0; }
+</style>
+<p><button type="button" data-preset="75,40">75 and 40</button><button type="button" data-preset="40,40">Equal costs</button></p>
+<div class="row">
+<label>Short, dollars per MW: <strong id="s-cu">75</strong> <input data-key="cu" type="range" min="10" max="250" step="1" value="75"></label>
+<label>Leftover, dollars per MW: <strong id="s-co">40</strong> <input data-key="co" type="range" min="10" max="150" step="1" value="40"></label>
+<label>This hour: <strong id="s-temp-now">75</strong>°F <input data-key="tempNow" type="range" min="0" max="100" step="1" value="75"></label>
+<label>Same hour last week: <strong id="s-temp-then">75</strong>°F <input data-key="tempThen" type="range" min="0" max="100" step="1" value="75"></label>
+<label>Forecast: <strong id="s-forecast">90,000</strong> MW <input data-key="forecast" type="range" min="61000" max="166000" step="100" value="90000"></label>
+</div>
+<div class="formula" id="s-formula">a = F + 3,775.8 − 172.1 CDD − 45.2 HDD + 120.2 ΔCDD + 24.8 ΔHDD</div>
+<div class="read"><span>Quantile <strong id="s-tau">0.652</strong></span><span>Add-on <strong id="s-addon">2,054.3</strong> MW</span><span>Commitment <strong id="s-commit">92,054.3</strong> MW</span></div>
+<p id="s-clamp" class="warn" hidden>Outside the stored lines. The add-on is held at the nearest one.</p>
+</div>
+<script src="slide-controls.js"></script>
+```
 
 ## Reason
 
-Why, in the decision maker's units. The held-out score in `analysis.ipynb` has to agree with this slide.
+Three rules, same 16,294 later hours. $F$ is the EIA forecast. One degree above 65°F lowers the add-on by 172 MW. One degree below lowers it by 45. $\Delta$ is the change from the same hour last week.
+
+**Raw forecast.** $a = F$. 220,140 dollars per hour.
+
+**Constant.** $a = F + 2757$. 165,054 dollars per hour.
+
+**Weather line.** $a = F + 3776 - 172\,\mathrm{CDD} - 45\,\mathrm{HDD} + 120\,\Delta\mathrm{CDD} + 25\,\Delta\mathrm{HDD}$. 163,211 dollars per hour.
+
+The weather line saves 56,928 dollars per hour against the raw forecast and 1,842 against the constant. It loses in 2025Q1, 2025Q4, 2026Q1, and 2026Q4, by about 1,500 to 2,100 dollars per hour.
 
 ## Risk
 
-The main risk of the action: a probability or a cost, not the held-out score.
+Demand finishes at or below the commitment on 61.4 percent of later hours. The costs asked for 65.2 percent. The 0.10 and 0.90 lines cover 79.3 percent of those hours. 8.6 percent fall below the low line and 12.1 percent fall above it.
+
+Two assumptions sit under that. Each extra MW costs the same 75 dollars, and there is no cap on how many can be bought.
 
 ## Value
 
-What it is worth to be less wrong, in the units of the loss.
+Knowing that hour's demand in advance would be worth 163,211 dollars per hour. Matching the commitment to demand drives this loss to zero.
+
+The weather line is worth 1,842 dollars per hour over the constant add-on, and 56,928 over the raw forecast.
+
+Do not trust it to beat the constant add-on in a colder quarter. It loses there by about 1,500 to 2,100 dollars per hour. Another year like the training years would barely move the line. A change in the EIA forecast's formula would.

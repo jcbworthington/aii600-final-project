@@ -39,4 +39,43 @@ Disclosure. Cursor (Grok) counted the EIA-930 rows and drafted this entry and `P
 - Alternative. Commit the network, since its loss is lower than the regression's. Rejected because both lose to the forecast by about 190,000 dollars per day, in every quarter of the holdout.
 - Revisit. If a model beats the EIA forecast on later days in this same loss. The training cushion is also smaller on hot and cold days than on mild days, about 2,700 MW against 2,900 MW, so a specification with the level of the degree days is the other reason to refit.
 
-Disclosure. Cursor (Grok) fit the models and wrote `steps.md`, `fit_commitment.py`, and the notebook.
+Disclosure. Cursor (Grok) fit the models and wrote `fit_commitment.py` and the notebook.
+
+## 2026-11-18: One commitment per hour
+
+- Decision. Commit for every hour, not only the peak hour. The quantity is that hour's demand, in MW.
+- Why. Demand and the forecast are already hourly, and the temperature forecast is hourly too. The peak-hour model was throwing away the other 23 hours.
+- Alternative. Keep one row per day, the hour with the highest forecast. That is the earlier project. It stays in the log. It is not the rule in the notebook now.
+- Revisit. If the decision goes back to a single peak hour.
+
+## 2026-11-20: Weight all 20 zones
+
+- Decision. The temperature is a load-weighted average of all 20 zones with a forecast file. Weights are 2022–2024 metered load. The RTO row is excluded.
+- Why. The five largest zones were only 57.6 percent of zonal load. The other zones are the rest of the megawatts. Their shares are small, and they are already in the files.
+- Alternative. The five-zone average (AEP, DOM, CE, ATSI, AP). Rejected as the temperature input for the hourly model because it left out 42.4 percent of the load.
+- Revisit. If the 20-zone average and the five-zone average move together so closely that the commitment does not change.
+
+## 2026-11-24: Commit the forecast plus 2,757 MW
+
+- Decision. For each later hour, commit the EIA forecast plus 2,757 MW. That add-on is the 0.652 quantile of demand minus the forecast on hours before 1 January 2025. This reverses the 17 November choice to commit the raw forecast, for the hourly problem.
+- Why. On the 16,294 later hours the raw forecast costs 220,140 dollars per hour and is short too often (demand falls at or below it on 34 percent of hours; the target is 65 percent). Forecast plus 2,757 MW costs 165,054 dollars per hour and is inside the target, at 62 percent. It also beats last week's same hour and forecast plus the average miss, in every quarter and on both mild and hot or cold hours.
+- Alternative. Rebuild demand from last week's hour and the weather change, without using the forecast as an input. That lost to the raw forecast. Also rejected: letting the add-on change with heat and cold. That saves about 1,800 dollars per hour overall and loses in four of the eight quarters.
+- Revisit. If a later period shows the forecast's typical miss is no longer about 2,757 MW, or if the cost ratio moves far from 0.652.
+
+Disclosure. Cursor (Grok) drafted these three entries from the hourly notebook.
+
+## 2026-11-26: Commit the weather line
+
+- Decision. For each hour, commit the EIA day-ahead forecast plus a weather line fit at $\tau = 0.652$ on hours before 1 January 2025:
+
+$$
+a = F + 3776 - 172\,\mathrm{CDD} - 45\,\mathrm{HDD} + 120\,\Delta\mathrm{CDD} + 25\,\Delta\mathrm{HDD}
+$$
+
+Degree-days are measured from 65°F. The temperature is the day-ahead forecast, averaged over the 20 zones. This reverses the choice to commit the forecast plus 2,757 MW.
+
+- Why. The loss is still 75 dollars per MW short and 40 dollars per MW left over. On the 16,294 later hours the weather line costs 163,211 dollars per hour. Forecast plus 2,757 MW costs 165,054. The raw forecast costs 220,140. The lower average is the score that was kept. The weather line is cheaper in 2025Q2, 2025Q3, 2026Q2, and 2026Q3. It is more expensive in 2025Q1, 2025Q4, 2026Q1, and 2026Q4, by about 1,500 to 2,100 dollars per hour. Demand finishes at or below the weather commitment on 61.4 percent of the later hours. The target is 65.2 percent.
+- Alternative. Keep the forecast plus 2,757 MW. That rule does not get more expensive in the colder quarters. It was set aside because its average loss is higher.
+- Revisit. If a later year makes the colder quarters outweigh the summer gain, or if the cost ratio moves far from 0.652.
+
+Disclosure. Cursor (Grok) drafted this entry from the weather-line scores.

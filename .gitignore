@@ -22,6 +22,6 @@ data/*
 wandb/
 mlruns/
 
-steps.md
-regression.md
-decisions.md
+analysis-constant.ipynb
+decisions-constant.md
+fig-constant/

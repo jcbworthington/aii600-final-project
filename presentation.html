@@ -1167,14 +1167,18 @@ Jacob Worthington
 </section>
 <section id="action" class="slide level2">
 <h2>Action</h2>
-<p>For each hour, commit the EIA day-ahead forecast plus a weather line. Being short costs 75 dollars per MW and leftover commitment costs 40, so <span class="math inline">\(L(a,Q)=75(Q-a)_+ + 40(a-Q)_+\)</span> is smallest at <span class="math inline">\(\tau=0.652\)</span>.</p>
+<p>For each hour, commit the EIA day-ahead forecast plus a weather line. Being short costs <span class="math inline">\(c_u = 75\)</span> dollars per MW. Leftover costs <span class="math inline">\(c_o = 40\)</span>. The loss is smallest at</p>
 <p><span class="math display">\[
+\begin{gathered}
+\tau = \frac{c_u}{c_u + c_o} = \frac{75}{75 + 40} = 0.652 \\
 a = F + 3776 - 172\,\mathrm{CDD} - 45\,\mathrm{HDD} + 120\,\Delta\mathrm{CDD} + 25\,\Delta\mathrm{HDD}
+\end{gathered}
 \]</span></p>
 <div id="live-controls">
 <style>
 .reveal .slides section p { margin: 0.12em 0; }
 .reveal h2 { margin: 0 0 0.12em; }
+.reveal .MathJax_Display { margin: 0.15em 0 !important; }
 #live-controls { margin-top: 0.05em; text-align: left; font-size: 20px; line-height: 1.15; color: #1c1915; }
 #live-controls p { margin: 0 0 0.1em; }
 #live-controls .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.02em 1.2em; }
@@ -1312,7 +1316,6 @@ bindLive();
 <h2>Value</h2>
 <p>Knowing that hour’s demand in advance would be worth 163,211 dollars per hour. Matching the commitment to demand drives this loss to zero.</p>
 <p>The weather line is worth 1,842 dollars per hour over the constant add-on, and 56,928 over the raw forecast.</p>
-<p>Do not trust it to beat the constant add-on in a colder quarter. It loses there by about 1,500 to 2,100 dollars per hour. Another year like the training years would barely move the line. A change in the EIA forecast’s formula would.</p>
 
 </section>
     </div>

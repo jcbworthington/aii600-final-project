@@ -1,0 +1,142 @@
+---
+title: "How many megawatts to commit"
+subtitle: "EIA day-ahead forecast plus a weather line"
+author: "Jacob Worthington"
+format:
+  revealjs:
+    theme: black
+    css: presentation-large.css
+    embed-resources: true
+    self-contained-math: true
+    slide-number: true
+    width: 1920
+    height: 1080
+    margin: 0
+    center: false
+    controls: true
+    progress: true
+    transition: fade
+    background-color: "#0b1016"
+    menu: false
+    auto-stretch: false
+---
+
+## Action
+
+<p class="kicker">The decision</p>
+
+<p class="lead">For each hour of PJM demand, commit the day-ahead forecast plus a weather line.</p>
+
+<div class="costs">
+<div class="cost"><span class="label">Short</span><span class="num">$75 / MW</span></div>
+<div class="cost"><span class="label">Leftover</span><span class="num">$40 / MW</span></div>
+</div>
+
+<div class="formula-card">
+
+$$
+\tau = \frac{c_u}{c_u + c_o} = \frac{75}{75 + 40} = 0.652
+$$
+
+$$
+a = F + 3776 - 172\,\mathrm{CDD} - 45\,\mathrm{HDD} + 120\,\Delta\mathrm{CDD} + 25\,\Delta\mathrm{HDD}
+$$
+
+</div>
+
+## Move the costs
+
+<p class="kicker">Same training fits as the notebook</p>
+
+```{=html}
+<div id="live-controls">
+<p>
+<button type="button" data-preset="75,40">75 and 40</button>
+<button type="button" data-preset="40,40">Equal costs</button>
+</p>
+<div class="readout">
+<div class="stat"><span class="label">Quantile</span><strong id="s-tau">0.652</strong></div>
+<div class="stat"><span class="label">Add-on, MW</span><strong id="s-addon">2,054.3</strong></div>
+<div class="stat commit"><span class="label">Commitment, MW</span><strong id="s-commit">92,054.3</strong></div>
+</div>
+<div class="row">
+<label>Short, dollars per MW: <strong id="s-cu">75</strong> <input data-key="cu" type="range" min="10" max="250" step="1" value="75"></label>
+<label>Leftover, dollars per MW: <strong id="s-co">40</strong> <input data-key="co" type="range" min="10" max="150" step="1" value="40"></label>
+<label>This hour: <strong id="s-temp-now">75</strong>°F <input data-key="tempNow" type="range" min="0" max="100" step="1" value="75"></label>
+<label>Same hour last week: <strong id="s-temp-then">75</strong>°F <input data-key="tempThen" type="range" min="0" max="100" step="1" value="75"></label>
+<label>Forecast: <strong id="s-forecast">90,000</strong> MW <input data-key="forecast" type="range" min="61000" max="166000" step="100" value="90000"></label>
+</div>
+<div class="formula" id="s-formula">a = F + 3,775.8 − 172.1 CDD − 45.2 HDD + 120.2 ΔCDD + 24.8 ΔHDD</div>
+<p id="s-clamp" class="warn" hidden>Outside the stored lines. The add-on is held at the nearest one.</p>
+</div>
+<script src="slide-controls.js"></script>
+```
+
+## Reason
+
+<p class="kicker">16,294 later hours · 1 January 2025 through 16 November 2026</p>
+
+<div class="cards">
+<div class="card">
+<div class="name">Raw forecast</div>
+<p class="rule">a = F</p>
+<div class="dollars">220,140</div>
+<span class="unit">dollars per hour</span>
+</div>
+<div class="card">
+<div class="name">Constant</div>
+<p class="rule">a = F + 2,757</p>
+<div class="dollars">165,054</div>
+<span class="unit">dollars per hour</span>
+</div>
+<div class="card pick">
+<div class="name">Weather line</div>
+<p class="rule">Forecast plus the 0.652 weather add-on</p>
+<div class="dollars">163,211</div>
+<span class="unit">dollars per hour</span>
+</div>
+</div>
+
+<p class="note">Saves 56,928 an hour against the raw forecast and 1,842 against the constant.</p>
+<p class="note">Loses in 2025Q1, 2025Q4, 2026Q1, and 2026Q4, by about 1,500 to 2,100 an hour. One degree above 65°F lowers the add-on by 172 MW. One degree below lowers it by 45.</p>
+
+## Risk
+
+<p class="kicker">Did later hours land where the costs asked</p>
+
+<div class="pair">
+<div class="hero">
+<div class="label">At or below the commitment</div>
+<div class="big">61.4%</div>
+<div class="unit">of later hours</div>
+</div>
+<div class="hero target">
+<div class="label">The costs asked for</div>
+<div class="big">65.2%</div>
+<div class="unit">τ = 0.652</div>
+</div>
+</div>
+
+<div class="facts">
+<div class="fact"><div class="big">79.3%</div><div class="label">inside the 0.10 to 0.90 band</div></div>
+<div class="fact"><div class="big">8.6%</div><div class="label">below the low line</div></div>
+<div class="fact"><div class="big">12.1%</div><div class="label">above the high line</div></div>
+</div>
+
+<p class="assume">Each extra MW costs the same 75 dollars, and there is no cap on how many can be bought.</p>
+
+## Value
+
+<p class="kicker">What it is worth to be less wrong</p>
+
+<div class="hero" style="margin-bottom: 24px;">
+<div class="label">Knowing that hour’s demand in advance</div>
+<div class="big">163,211</div>
+<div class="unit">dollars per hour still left. Matching the commitment to demand drives this to zero. That is not possible the day before.</div>
+</div>
+
+<div class="facts">
+<div class="fact"><div class="big">1,842</div><div class="label">saved per hour vs the constant add-on</div></div>
+<div class="fact"><div class="big">56,928</div><div class="label">saved per hour vs the raw forecast</div></div>
+<div class="fact"><div class="big">1,500–2,100</div><div class="label">lost per hour in the four colder quarters</div></div>
+</div>

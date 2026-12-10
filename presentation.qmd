@@ -8,43 +8,81 @@ format:
     slide-number: true
     width: 1280
     height: 720
-    margin: 0.04
+    margin: 0.03
 ---
 
 ## Action
 
-For each hour, commit the EIA day-ahead forecast plus a weather line. Being short costs $c_u = 75$ dollars per MW. Leftover costs $c_o = 40$. The loss is smallest at
+```{=html}
+<style>
+.reveal .slides section { padding-top: 0.12em; }
+.reveal .slides section p { margin: 0.08em 0; }
+.reveal h2 { margin: 0 0 0.08em; }
+.reveal .MathJax_Display { margin: 0.06em 0 !important; font-size: 0.82em !important; }
+.src-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55em 1.1em; margin: 0 0 0.12em; font-size: 18px; line-height: 1.22; color: #1c1915; }
+.src-row .who { font-weight: 700; font-size: 19px; margin: 0 0 0.08em; }
+.wx { font-size: 16px; margin: 0 0 0.1em; color: #3a342c; }
+.loss-note { font-size: 18px; margin: 0.15em 0 0.1em; }
+#live-controls { margin-top: 0.04em; text-align: left; font-size: 18px; line-height: 1.12; color: #1c1915; }
+#live-controls p { margin: 0 0 0.08em; }
+#live-controls .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.02em 0.9em; }
+#live-controls label { display: block; font-size: 15px; }
+#live-controls input[type="range"] { width: 100%; height: 16px; accent-color: #1f4d3a; margin: 0; }
+#live-controls .formula { margin: 0.08em 0 0.04em; font-size: 18px; line-height: 1.15; }
+#live-controls .read { display: flex; flex-wrap: wrap; gap: 0.1em 1.1em; margin-top: 0; font-size: 22px; line-height: 1.12; }
+#live-controls button { font-size: 15px; margin: 0 0.35em 0.08em 0; padding: 0.08em 0.4em; }
+#live-controls .warn { color: #8a3b12; font-size: 15px; margin: 0.06em 0 0; }
+.reason-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 0.7em 1em; align-items: start; }
+.reason-grid p { font-size: 20px; line-height: 1.25; margin: 0.12em 0; }
+.reason-grid .when { font-size: 20px; line-height: 1.25; margin: 0 0 0.18em; }
+.reason-grid .scores { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.35em; margin: 0.15em 0 0.2em; }
+.reason-grid .score { border: 1px solid #d4cdc3; border-radius: 6px; padding: 0.28em 0.4em; }
+.reason-grid .score .name { font-size: 15px; color: #3a342c; }
+.reason-grid .score .dollars { font-size: 22px; font-weight: 700; line-height: 1.1; }
+.reason-grid .score .unit { font-size: 13px; color: #3a342c; }
+.reason-grid .score.pick { border-color: #1f4d3a; background: #f3f7f4; }
+.reason-grid figure,
+.reason-grid .quarto-figure { margin: 0; }
+.reason-grid img { width: 100%; height: auto; display: block; }
+.reason-grid figcaption,
+.reason-grid .figure-caption { font-size: 14px; color: #3a342c; margin-top: 0.2em; line-height: 1.2; }
+</style>
+<div class="src-row">
+<div>
+<div class="who">PJM Interconnection</div>
+Regional transmission organization whose hourly demand we commit for. Zone weights from PJM Data Miner Hourly Load: Metered only (RTO row dropped; cannot republish those load files).
+</div>
+<div>
+<div class="who">EIA</div>
+U.S. Energy Information Administration. EIA-930 Demand and Demand Forecast for balancing authority PJM. F is that day-ahead forecast. Commit a = F plus a weather add-on.
+</div>
+</div>
+<p class="wx">Temperature: Open-Meteo Previous Runs GFS, load-weighted across 20 zones.</p>
+```
 
 $$
+{\small
 \begin{gathered}
-\tau = \frac{c_u}{c_u + c_o} = \frac{75}{75 + 40} = 0.652 \\
-a = F + 3776 - 172\,\mathrm{CDD} - 45\,\mathrm{HDD} + 120\,\Delta\mathrm{CDD} + 25\,\Delta\mathrm{HDD}
+L(a,Q)=75(Q-a)_{+}+40(a-Q)_{+} \\
+\text{smallest at }\tau=c_u/(c_u+c_o)=75/(75+40)=0.652 \\
+a=F+3776-172\,\mathrm{CDD}-45\,\mathrm{HDD}+120\,\Delta\mathrm{CDD}+25\,\Delta\mathrm{HDD}
 \end{gathered}
+}
 $$
+
+::: {.loss-note}
+Weather is not a second loss. Those terms pick the $a$ that $L$ scores at that $\tau$.
+:::
 
 ```{=html}
 <div id="live-controls">
-<style>
-.reveal .slides section p { margin: 0.12em 0; }
-.reveal h2 { margin: 0 0 0.12em; }
-.reveal .MathJax_Display { margin: 0.15em 0 !important; }
-#live-controls { margin-top: 0.05em; text-align: left; font-size: 20px; line-height: 1.15; color: #1c1915; }
-#live-controls p { margin: 0 0 0.1em; }
-#live-controls .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.02em 1.2em; }
-#live-controls label { display: block; font-size: 16px; }
-#live-controls input[type="range"] { width: 100%; height: 18px; accent-color: #1f4d3a; margin: 0; }
-#live-controls .formula { margin: 0.12em 0 0.05em; font-size: 20px; line-height: 1.2; }
-#live-controls .read { display: flex; flex-wrap: wrap; gap: 0.15em 1.2em; margin-top: 0; font-size: 24px; line-height: 1.15; }
-#live-controls button { font-size: 16px; margin: 0 0.4em 0.1em 0; padding: 0.1em 0.45em; }
-#live-controls .warn { color: #8a3b12; font-size: 16px; margin: 0.1em 0 0; }
-</style>
 <p><button type="button" data-preset="75,40">75 and 40</button><button type="button" data-preset="40,40">Equal costs</button></p>
 <div class="row">
 <label>Short, dollars per MW: <strong id="s-cu">75</strong> <input data-key="cu" type="range" min="10" max="250" step="1" value="75"></label>
 <label>Leftover, dollars per MW: <strong id="s-co">40</strong> <input data-key="co" type="range" min="10" max="150" step="1" value="40"></label>
+<label>Forecast: <strong id="s-forecast">90,000</strong> MW <input data-key="forecast" type="range" min="61000" max="166000" step="100" value="90000"></label>
 <label>This hour: <strong id="s-temp-now">75</strong>°F <input data-key="tempNow" type="range" min="0" max="100" step="1" value="75"></label>
 <label>Same hour last week: <strong id="s-temp-then">75</strong>°F <input data-key="tempThen" type="range" min="0" max="100" step="1" value="75"></label>
-<label>Forecast: <strong id="s-forecast">90,000</strong> MW <input data-key="forecast" type="range" min="61000" max="166000" step="100" value="90000"></label>
 </div>
 <div class="formula" id="s-formula">a = F + 3,775.8 − 172.1 CDD − 45.2 HDD + 120.2 ΔCDD + 24.8 ΔHDD</div>
 <div class="read"><span>Quantile <strong id="s-tau">0.652</strong></span><span>Add-on <strong id="s-addon">2,054.3</strong> MW</span><span>Commitment <strong id="s-commit">92,054.3</strong> MW</span></div>
@@ -55,15 +93,31 @@ $$
 
 ## Reason
 
-Three rules, same 16,294 later hours. $F$ is the EIA forecast. One degree above 65°F lowers the add-on by 172 MW. One degree below lowers it by 45. $\Delta$ is the change from the same hour last week.
+:::: {.reason-grid}
 
-**Raw forecast.** $a = F$. 220,140 dollars per hour.
+::: {}
 
-**Constant.** $a = F + 2757$. 165,054 dollars per hour.
+**Fit / train.** Hours before 2025-01-01 (modeled series starts 8 Jan 2022; archive gap 2023-12-29–2024-01-19 dropped).
 
-**Weather line.** $a = F + 3776 - 172\,\mathrm{CDD} - 45\,\mathrm{HDD} + 120\,\Delta\mathrm{CDD} + 25\,\Delta\mathrm{HDD}$. 163,211 dollars per hour.
+**Score / test.** 2025-01-01 through 2026-11-16: 16,294 hours.
 
-The weather line saves 56,928 dollars per hour against the raw forecast and 1,842 against the constant. It loses in 2025Q1, 2025Q4, 2026Q1, and 2026Q4, by about 1,500 to 2,100 dollars per hour.
+```{=html}
+<div class="scores">
+<div class="score pick"><div class="name">Weather</div><div class="dollars">163,211</div><div class="unit">$/h at 75/40</div></div>
+<div class="score"><div class="name">Constant F+C</div><div class="dollars">165,054</div><div class="unit">C = 2,757 MW</div></div>
+<div class="score"><div class="name">Raw F</div><div class="dollars">220,140</div><div class="unit">$/h</div></div>
+</div>
+```
+
+$C$ is the 0.652 quantile of training misses. The weather coefficients were fit at the same 75/40. If leftover gets cheaper, $\tau$ rises, $C$ and the weather cushion grow, $F$ looks worse, and the add-on rules save more on shorts. If leftover gets costlier, $\tau$ falls toward 0.5, both add-ons shrink, and the gap vs raw $F$ shrinks.
+
+Weather still loses in 2025Q1, 2025Q4, 2026Q1, and 2026Q4, by about 1,500 to 2,100 dollars per hour.
+
+:::
+
+![Add-on vs $\tau$: cheaper leftover grows the cushion. Dollars at left are 75/40 only.](fig/cost_sensitivity.png)
+
+::::
 
 ## Risk
 
